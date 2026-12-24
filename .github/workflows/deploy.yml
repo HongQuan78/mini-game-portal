@@ -1,0 +1,59 @@
+name: Build and deploy arcade
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: arcade-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Checkout Punch a Pic
+        uses: actions/checkout@v4
+        with:
+          repository: HongQuan78/punch-a-pic
+          ref: main
+          path: .game-source/punch-a-pic
+          persist-credentials: false
+      - name: Verify and build Punch a Pic
+        working-directory: .game-source/punch-a-pic
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build -- --base=./
+      - name: Integrate game
+        run: |
+          mkdir -p dist/games/punch-a-pic
+          cp -a .game-source/punch-a-pic/dist/. dist/games/punch-a-pic/
+          test -f dist/index.html
+          test -f dist/games/punch-a-pic/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
