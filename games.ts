@@ -1,0 +1,2 @@
+export type Game = { id:string; title:string; description:string; category:string; engine:string; repo:string; controls:string; color:string };
+export const games:Game[]=[{id:"punch-a-pic",title:"Punch a Pic",description:"Give yourself a little break. Put a picture on a bouncy 3D target, pick a silly tool, and let the stress out.",category:"Casual",engine:"Three.js",repo:"https://github.com/HongQuan78/punch-a-pic",controls:"Click or tap to hit. Right-click or use a second finger to kick. Choose a shape, material or tool in-game.",color:"#b8dbb3"}];
