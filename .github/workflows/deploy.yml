@@ -37,12 +37,26 @@ jobs:
           npm run typecheck
           npm test
           npm run build -- --base=./
-      - name: Integrate game
+      - name: Checkout Chicken Shooting
+        uses: actions/checkout@v4
+        with:
+          repository: HongQuan78/chicken-shooting-
+          ref: master
+          path: .game-source/chicken-shooting
+          persist-credentials: false
+      - name: Build Chicken Shooting
+        working-directory: .game-source/chicken-shooting
         run: |
-          mkdir -p dist/games/punch-a-pic
+          npm ci
+          npm run build -- --base=./
+      - name: Integrate games
+        run: |
+          mkdir -p dist/games/punch-a-pic dist/games/chicken-shooting
           cp -a .game-source/punch-a-pic/dist/. dist/games/punch-a-pic/
+          cp -a .game-source/chicken-shooting/dist/. dist/games/chicken-shooting/
           test -f dist/index.html
           test -f dist/games/punch-a-pic/index.html
+          test -f dist/games/chicken-shooting/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
