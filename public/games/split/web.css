@@ -1,0 +1,45 @@
+html,body{overscroll-behavior:none}
+button,#splitGame>canvas{cursor:pointer}
+#options *,#garage *,#rewards *{touch-action:pan-y}
+#options input[type=range]{touch-action:none}
+#result-inner{display:flex;flex-direction:column;align-items:stretch}
+#result-inner b{margin-bottom:8px}
+#result-inner button{pointer-events:auto}
+#revive,#doubleCoins{height:40px;font-size:17px;margin:3px 0}
+#hint,#end b{font-size:clamp(18px,6vw,25px)}
+@media(pointer:fine){#hint{font-size:21px}}
+@media(max-height:540px) and (min-width:550px){
+ #end{padding:48px 8px 6px}
+ #result-inner{display:grid;width:min(94vw,650px);grid-template-columns:1fr 1fr;column-gap:26px;align-items:center;grid-auto-flow:row}
+ #result-inner>*{grid-column:1}
+ #result-inner b,#result-inner button{grid-column:2;grid-row:span 1;margin:2px 0}
+ #result-inner b{grid-row:1/3;min-height:44px;align-self:end}
+ #result-inner #revive{grid-row:3/5}
+ #result-inner #doubleCoins{grid-row:5/6}
+ #result-inner #home{grid-row:6}
+ #result-inner #reason{grid-row:6}
+ #result-inner h2{margin:0}
+ #summary{padding:4px 0;margin:4px 0}
+ #rewardsBtn{height:29px;margin-bottom:5px}
+ #instructions{margin-top:4px}
+ #logo{top:66px}
+ #logo .subtitle{font-size:11px}
+ #charge{top:76px}
+}
+@media(max-height:550px) and (max-width:549px){
+ #result-inner{zoom:.74}
+ #end{padding:48px 6px 4px}
+}
+#logo{top:max(68px,12%)}
+@media (max-height:540px){
+ #logo .wordmark{font-size:clamp(38px,15dvh,80px)}
+ #fallback{display:none}
+ #rewardsBtn{margin-bottom:6px}
+ #result-inner:not(:has(#revive:not([hidden]))) #home{grid-row:3/5}
+}
+@media(max-height:380px){
+ #logo{top:59px}
+ #logo .wordmark{font-size:13dvh}
+ #garageBtn{top:13px;height:34px}
+ #logo .subtitle{margin-top:4px}
+}
