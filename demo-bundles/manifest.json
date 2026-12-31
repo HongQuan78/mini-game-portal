@@ -1,0 +1,50 @@
+[
+  {
+    "id": "100-little-idiots",
+    "parts": 2,
+    "sha256": "64fbb9be9b72c76798bee886b07f164fdec368e3767b387c56ae12cc3dc92396",
+    "archiveBytes": 649544
+  },
+  {
+    "id": "dont-crack-me",
+    "parts": 3,
+    "sha256": "b2dde56008ba2cab39600d0da037f9467971f2faeefed4fd60d1d63403b637e0",
+    "archiveBytes": 1534091
+  },
+  {
+    "id": "encore",
+    "parts": 1,
+    "sha256": "f4ead5934fbc91580d9cc82786c9ff1d4ddc4fc5dadde02638d4e0b249de8373",
+    "archiveBytes": 7302
+  },
+  {
+    "id": "finger-game",
+    "parts": 2,
+    "sha256": "2a705f6c64b869af02d7964fea5423b4afc02365168740a659acd2c800f3f1ac",
+    "archiveBytes": 981884
+  },
+  {
+    "id": "last-doodle",
+    "parts": 5,
+    "sha256": "93278666a84745944fe4f1d2ba0cd961a23e61055e25fed4800655a7cde57a31",
+    "archiveBytes": 2478145
+  },
+  {
+    "id": "slippy-pals",
+    "parts": 7,
+    "sha256": "b1f7af0a93d576c306cdbe3cdc78c6600470a4dc1c24a542d43ac688a1df9f91",
+    "archiveBytes": 3271082
+  },
+  {
+    "id": "split",
+    "parts": 6,
+    "sha256": "3a6c8dbf9f9f54b7b1cea4264c7fc7cd26adce617952d930a33cfa04dcea7f57",
+    "archiveBytes": 2893072
+  },
+  {
+    "id": "tiny-helper",
+    "parts": 12,
+    "sha256": "3f20b3a3a0dd66e281dd62c33519040ac66c1e9809580d30cd5669d31ce9602a",
+    "archiveBytes": 5892247
+  }
+]

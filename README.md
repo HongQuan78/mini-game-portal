@@ -1,12 +1,13 @@
-# Little Arcade
-A React + TypeScript portal for original browser games by Hong Quan.
- 
-## Develop
-`npm ci` then `npm run dev`. `npm run build` typechecks and emits `dist/`.
-The Pages workflow builds the portal and the original Punch a Pic repo, then copies the compiled game to `dist/games/punch-a-pic/`. No game source is duplicated here. The game remains playable in an iframe or a separate page.
- 
-## Add a game
-Add its metadata to `games.ts`, add a checkout/build/copy step to the deployment workflow, and supply its cover. For local play, build the game's Vite project with `--base=./` and place its output under `public/games/<id>/`.
- 
-## Deploy
-GitHub Pages is configured to publish from GitHub Actions on pushes to main, manual dispatch and daily rebuilds. Configure a custom domain in Pages and a CNAME in the authoritative DNS provider.
+# HQDev — Game development portfolio
+
+A React + TypeScript showcase of personal game-development projects and non-commercial, technical evaluation demos. It is not a commercial game release or storefront.
+
+## Build / deploy
+
+Run `npm ci` and `npm run build`. The GitHub Pages workflow builds the portfolio, restores checksummed **compiled browser snapshots** from `demo-bundles/` and builds the two existing public browser games. Only `dist/` is published to Pages.
+
+The private game repositories remain private. No original repository trees, mobile packages, private keys, production advertising credentials or development documents are stored here. Browser assets must be downloadable by a browser to run; these snapshots are not access-controlled. `scripts/materialize-demos.mjs` verifies the archive integrity before extraction. The source repositories do not have to be accessible to the Pages workflow and no special account token is needed.
+
+To update a snapshot, build its browser target separately, remove source maps and production monetization, pack its web output (relative paths) into a tar.gz and split it into 512 KiB parts. Update the manifest with the SHA-256 and part count. Keep only a stable, explicitly reviewed demo version. Do not copy uncompiled project trees.
+
+The custom domain and existing Android privacy/support routes are unchanged. Each project is presented as a portfolio preview; discontinued projects are not listed.
