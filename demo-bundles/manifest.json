@@ -12,12 +12,6 @@
     "archiveBytes": 1534091
   },
   {
-    "id": "encore",
-    "parts": 1,
-    "sha256": "f4ead5934fbc91580d9cc82786c9ff1d4ddc4fc5dadde02638d4e0b249de8373",
-    "archiveBytes": 7302
-  },
-  {
     "id": "finger-game",
     "parts": 2,
     "sha256": "2a705f6c64b869af02d7964fea5423b4afc02365168740a659acd2c800f3f1ac",
