@@ -3,41 +3,88 @@ import {createRoot} from 'react-dom/client';
 import {games,type Game} from './games';
 import './style.css';
 
-type DemoManifest={ready:string[]; covers:string[]};
+type DemoManifest={ready:string[];covers:string[]};
 const base=new URL('./',document.baseURI);
 const gamePath=(g:Game)=>new URL('games/'+g.id+'/',base).href;
 const coverPath=(g:Game)=>new URL('covers/'+g.id+'.webp',base).href;
-const externalPenguin=new URL('./penguin-panic.webp',import.meta.url).href;
-const PORTFOLIO_NOTICE='Personal, non-commercial game development portfolio. Playable builds are demonstration and technical evaluation previews, not official commercial releases. No purchases or downloads are offered here.';
-function Notice({compact=false}:{compact?:boolean}){return <aside className={'notice'+(compact?' compact':'')}><span className="notice-label">PORTFOLIO DEMO ONLY</span><p>{PORTFOLIO_NOTICE}</p><p lang="vi">Trang hồ sơ dự án cá nhân, chỉ dùng để giới thiệu, trải nghiệm và đánh giá kỹ thuật; không phải phát hành game thương mại.</p></aside>}
-function Cover({g,hasCover}:{g:Game,hasCover:boolean}){const cover=hasCover?coverPath(g):g.id==='penguin-panic'?externalPenguin:undefined;return <div className="cover" style={{'--accent-cover':g.color} as React.CSSProperties}>{cover?<><img className="cover-blur" src={cover} alt="" aria-hidden="true"/><img className="cover-img" src={cover} alt={g.title+' demo preview'} loading="lazy" onError={e=>e.currentTarget.hidden=true}/></>:<div className="cover-placeholder"><span>{g.title}</span><small>{g.engine}</small></div>}</div>}
-function Status({g,ready}:{g:Game,ready:boolean}){return <span className={'status '+(ready?'ready':'')}>{g.externalUrl?'External project':g.showcase?'Project overview':ready?(g.permission?'Experimental demo':'Playable demo'):'Preview not available'}</span>}
-function GameCard({g,manifest}:{g:Game,manifest:DemoManifest}){const ready=manifest.ready.includes(g.id);return <a className="game" href={'#/play/'+g.id} aria-label={'View '+g.title}><Cover g={g} hasCover={manifest.covers.includes(g.id)}/><div className="game-body"><div className="game-meta"><span>{g.category}</span><Status g={g} ready={ready}/></div><h3>{g.title}</h3><p className="engine">{g.engine}</p><p className="description">{g.description}</p><div className="tags">{g.highlights.slice(0,3).map(h=><span key={h}>{h}</span>)}</div><div className="card-foot"><span>{ready?'View playable preview':'View project details'}</span><span aria-hidden="true">↗</span></div></div></a>}
-function App(){
- const [hash,setHash]=useState(location.hash);
- const [query,setQuery]=useState('');
- const [category,setCategory]=useState('All');
- const [manifest,setManifest]=useState<DemoManifest>({ready:[],covers:[]});
- const [started,setStarted]=useState(false);
- const [reload,setReload]=useState(0);
- const frame=useRef<HTMLDivElement>(null);
- useEffect(()=>{const h=()=>{setHash(location.hash);setStarted(false);setReload(0);window.scrollTo({top:0,behavior:'instant'})};window.addEventListener('hashchange',h);return()=>window.removeEventListener('hashchange',h)},[]);
- useEffect(()=>{let active=true;fetch(new URL('demo-manifest.json',base),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('manifest unavailable');return r.json()}).then(m=>{if(active&&Array.isArray(m.ready)&&Array.isArray(m.covers))setManifest(m)}).catch(()=>{});return()=>{active=false}},[]);
- const selected=games.find(g=>hash==='#/play/'+g.id);
- const visible=useMemo(()=>games.filter(g=>(category==='All'||category===g.category)&&[g.title,g.engine,g.description,...g.highlights].join(' ').toLowerCase().includes(query.trim().toLowerCase())),[category,query]);
- const ready=selected?manifest.ready.includes(selected.id):false;
- async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await frame.current?.requestFullscreen()}catch{/* The embedded preview remains usable. */}}
- return <><header className="header"><div className="wrap nav"><a className="brand" href="#/" aria-label="HQDev portfolio home"><span className="brandmark">HQ</span><div>HQ<span>Dev</span><small>Game portfolio</small></div></a><nav><a href="#/">Projects</a><a href="https://hongquan-dev.online/">Developer profile</a><a href="/support/">Contact</a></nav></div></header><main className="wrap">
- {selected?<><a href="#/" className="back">← All projects</a><div className="detail-head"><div><div className="detail-meta"><span>{selected.category}</span><Status g={selected} ready={ready}/></div><h1>{selected.title}</h1><p>{selected.description}</p></div><div className="detail-engine"><span>Technology</span><strong>{selected.engine}</strong></div></div>
- <Notice compact/>
- <section className="preview" ref={frame} aria-label="Game preview">{started&&ready&&!selected.permission?<><div className="preview-toolbar"><span>Technical preview</span><div><button onClick={()=>setReload(n=>n+1)}>Restart</button><button onClick={fullscreen}>Fullscreen</button><button onClick={()=>setStarted(false)}>Close preview</button></div></div><iframe key={reload} title={selected.title+' technical demo'} src={gamePath(selected)} allow="fullscreen; autoplay; gamepad" allowFullScreen /></>:<div className="preview-intro"><Cover g={selected} hasCover={manifest.covers.includes(selected.id)}/><div className="preview-copy"><h2>{selected.externalUrl?'External project':ready?'Try the technical preview':'Project overview'}</h2><p>{selected.permission?'This optional technical prototype needs '+selected.permission+' permission. It opens in a separate tab so you can choose whether to allow access.'+(selected.permission==='camera'?' Camera tracking also depends on an external model being available.':''):ready?'The web preview runs in your browser. This is a portfolio demonstration build, so mobile-only features may be absent.':selected.externalUrl?'The project is hosted by a third-party platform. Its own policies and availability apply.':'No browser build is available for this project.'}</p>{selected.externalUrl?<a className="primary" href={selected.externalUrl} target="_blank" rel="noopener noreferrer">Open external project ↗</a>:ready&&selected.permission?<a className="primary" href={gamePath(selected)} target="_blank" rel="noopener noreferrer">Open {selected.permission} demo ↗</a>:ready?<button className="primary" onClick={()=>setStarted(true)}>Start demo <span>▶</span></button>:null}</div></div>}</section>
- <section className="detail-info"><article><h2>Technical highlights</h2><ul>{selected.highlights.map(h=><li key={h}>{h}</li>)}</ul></article><article><h2>Controls &amp; evaluation</h2><p>{selected.controls}</p>{selected.id==='dont-crack-me'&&<a className="secondary-link" href="/dont-crack-me/">Android project information →</a>}</article></section>
- </>:<><section className="hero"><div><p className="kicker">VO HONG QUAN / HQDEV</p><h1>Game development<br/><em>portfolio.</em></h1><p className="intro">A collection of personal game projects and playable technical previews. Exploring gameplay, physics, 2D/3D rendering, systems design and mobile experiences.</p><div className="hero-actions"><a className="primary" href="#/play/last-doodle">Explore Last Doodle <span>↗</span></a><a className="secondary-link" href="https://hongquan-dev.online/">Developer profile →</a></div></div><div className="hero-feature"><Cover g={games[0]} hasCover={manifest.covers.includes('last-doodle')}/><div><span>Featured project</span><h2>Last Doodle</h2><p>Gesture-driven action roguelite</p></div></div></section>
- <Notice/>
- <section className="projects"><div className="section-head"><div><h2>Game projects</h2><p>Current projects, earlier experiments and technical prototypes.</p></div><input type="search" placeholder="Search projects…" value={query} onChange={e=>setQuery(e.target.value)} aria-label="Search projects"/></div><div className="filters" aria-label="Filter by category">{['All','Action','Puzzle','Arcade','Simulation','Experiment'].map(c=><button key={c} className={category===c?'active':''} onClick={()=>setCategory(c)} aria-pressed={category===c}>{c}</button>)}</div>
- {visible.some(g=>g.featured)&&<><h3 className="group-title">Current projects</h3><div className="grid">{visible.filter(g=>g.featured).map(g=><GameCard key={g.id} g={g} manifest={manifest}/>)}</div></>}
- {visible.some(g=>!g.featured)&&<><h3 className="group-title experiments">Earlier projects &amp; experiments</h3><div className="grid">{visible.filter(g=>!g.featured).map(g=><GameCard key={g.id} g={g} manifest={manifest}/>)}</div></>}
- {!visible.length&&<p className="empty">No projects match this search.</p>}</section></>}
- </main><footer><div className="wrap footer"><div><strong>HQDev</strong><span>Personal development portfolio · Demo only</span></div><div><a href="/privacy/dont-crack-me/">Privacy</a><a href="/support/">Contact</a></div></div></footer></>
+const penguinCover=new URL('./penguin-panic.webp',import.meta.url).href;
+const NOTICE='Personal, non-commercial technical previews for portfolio review. No official commercial release, purchases or app downloads are offered here.';
+function Notice(){return <aside className="demo-notice" aria-label="Demo information"><span className="notice-badge">DEMO ONLY</span><div><p>{NOTICE}</p><p lang="vi">Bản mẫu cá nhân phục vụ giới thiệu dự án và đánh giá kỹ thuật, không phải phát hành game thương mại.</p></div></aside>}
+function Artwork({game,manifest,variant='card'}:{game:Game,manifest:DemoManifest,variant?:'card'|'hero'|'detail'}){
+  const image=manifest.covers.includes(game.id)?coverPath(game):game.id==='penguin-panic'?penguinCover:undefined;
+  return <div className={'artwork art-'+game.id+' art-'+variant} style={{'--game-color':game.color,'--cover-image':image?'url("'+image+'")':undefined} as React.CSSProperties}>
+    {image?<img src={image} alt={game.title+' game preview'} loading={variant==='hero'?'eager':'lazy'} onError={e=>{e.currentTarget.hidden=true}}/>:<div className="art-placeholder"><strong>{game.title}</strong><span>{game.engine}</span></div>}
+  </div>
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+function GameCard({game,manifest}:{game:Game,manifest:DemoManifest}){
+  const playable=manifest.ready.includes(game.id);
+  return <a className="project-card" href={'#/play/'+game.id} aria-label={'View '+game.title}>
+    <Artwork game={game} manifest={manifest}/>
+    <div className="project-content">
+      <div className="project-kicker"><span>{game.category}</span><span>{game.engine}</span></div>
+      <h3>{game.title}</h3><p>{game.description}</p>
+      <div className="project-bottom"><div className="highlights">{game.highlights.slice(0,2).map(item=><span key={item}>{item}</span>)}</div><span className="card-link" aria-label={playable?'Open demo':'View project'}>↗</span></div>
+    </div>
+  </a>
+}
+function App(){
+  const [hash,setHash]=useState(location.hash);
+  const [category,setCategory]=useState('All');
+  const [manifest,setManifest]=useState<DemoManifest>({ready:[],covers:[]});
+  const [started,setStarted]=useState(false);const [reload,setReload]=useState(0);
+  const previewRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{const update=()=>{setHash(location.hash);setStarted(false);setReload(0);window.scrollTo(0,0)};window.addEventListener('hashchange',update);return()=>window.removeEventListener('hashchange',update)},[]);
+  useEffect(()=>{let live=true;fetch(new URL('demo-manifest.json',base),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('manifest unavailable');return r.json()}).then(m=>{if(live&&Array.isArray(m.ready)&&Array.isArray(m.covers))setManifest(m)}).catch(()=>{});return()=>{live=false}},[]);
+  const current=games.filter(g=>g.featured);
+  const archive=games.filter(g=>!g.featured);
+  const visible=useMemo(()=>current.filter(g=>category==='All'||g.category===category),[category]);
+  const selected=games.find(g=>hash==='#/play/'+g.id);
+  const ready=selected?manifest.ready.includes(selected.id):false;
+  const featured=current.find(g=>g.id==='last-doodle')!;
+  const jump=()=>{if(selected){location.hash='#/';requestAnimationFrame(()=>setTimeout(()=>document.getElementById('projects')?.scrollIntoView({behavior:'smooth'}),100))}else document.getElementById('projects')?.scrollIntoView({behavior:'smooth'})};
+  async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await previewRef.current?.requestFullscreen()}catch{/* Embedded preview is still available. */}}
+  return <>
+    <header className="header"><div className="wrap nav">
+      <a href="#/" className="brand" aria-label="HQDev homepage"><span className="monogram">HQ</span><div><strong>HQDev</strong><small>Game development portfolio</small></div></a>
+      <nav aria-label="Main navigation"><button onClick={jump}>Projects</button><a href="https://hongquan-dev.online/">Developer profile</a><a className="nav-contact" href="/support/">Contact <span aria-hidden="true">↗</span></a></nav>
+    </div></header>
+    <main className="wrap">
+    {selected?<div className="detail">
+      <a className="back" href="#/">← All projects</a>
+      <div className="detail-header">
+        <div><div className="eyebrow"><span>{selected.category}</span><span className="eyebrow-divider"/> {selected.showcase?'Project overview':selected.externalUrl?'External project':ready?'Playable demo':'Preview unavailable'}</div><h1>{selected.title}</h1><p>{selected.description}</p></div>
+        <aside><span>Technology</span><strong>{selected.engine}</strong></aside>
+      </div>
+      <Notice/>
+      <section className={'preview-shell '+(started?'playing':'')} ref={previewRef} aria-label="Technical demo">
+       {started&&ready?<><div className="preview-toolbar"><span><span className="live-dot"/> Technical preview</span><div><button onClick={()=>setReload(n=>n+1)}>Restart</button><button onClick={fullscreen}>Fullscreen</button><button onClick={()=>setStarted(false)}>Close demo</button></div></div><iframe key={reload} title={selected.title+' technical demo'} src={gamePath(selected)} allow="fullscreen; autoplay; gamepad" allowFullScreen/></>:<div className="preview-landing"><Artwork game={selected} manifest={manifest} variant="detail"/><div className="preview-text"><span className="eyebrow">{selected.externalUrl?'EXTERNAL PROJECT':ready?'BROWSER PREVIEW':'PROJECT OVERVIEW'}</span><h2>{selected.externalUrl?'Explore the project':ready?'Experience the gameplay':'About this project'}</h2><p>{selected.externalUrl?'This project is hosted by a third-party platform. Its availability and usage policies apply.':ready?'Try the technical demo directly in your browser. No download or sign-in required. Mobile-specific features may be absent.':selected.showcase?'No browser build is available for this desktop project.':'A browser preview is not currently available.'}</p>{selected.externalUrl?<a className="button primary" href={selected.externalUrl} target="_blank" rel="noopener noreferrer">Open project <span>↗</span></a>:ready?<button className="button primary" onClick={()=>setStarted(true)}>Start demo <span>▶</span></button>:null}</div></div>}
+      </section>
+      <div className="detail-info"><section><h2>Technical highlights</h2><ul>{selected.highlights.map(h=><li key={h}>{h}</li>)}</ul></section><section><h2>Controls &amp; evaluation</h2><p>{selected.controls}</p>{selected.id==='last-doodle'&&<p>Landscape orientation is recommended.</p>}{selected.id==='dont-crack-me'&&<a href="/dont-crack-me/">Android project information ↗</a>}</section></div>
+    </div>:<>
+      <section className="hero">
+        <div className="hero-content">
+          <div className="eyebrow hero-eyebrow"><span className="personal-dot"/> HỒNG QUÂN · INDEPENDENT DEVELOPER</div>
+          <h1>Playful ideas.<br/><em>Real systems.</em></h1>
+          <p>I build personal game projects for web and mobile, exploring gameplay mechanics, physics, AI-inspired interactions and 2D/3D rendering.</p>
+          <div className="hero-actions"><button className="button primary" onClick={jump}>Explore projects <span>↓</span></button><a className="button secondary" href="https://hongquan-dev.online/">Developer profile <span>↗</span></a></div>
+          <div className="hero-tech"><span>Phaser</span><span>PixiJS</span><span>Three.js</span><span>TypeScript</span><span>C#</span></div>
+        </div>
+        <a className="hero-project" href="#/play/last-doodle" aria-label="View featured Last Doodle project">
+          <Artwork game={featured} manifest={manifest} variant="hero"/>
+          <div className="hero-project-footer"><div><span className="eyebrow featured-label">FEATURED PROJECT</span><strong>Last Doodle</strong><span className="featured-description">Gesture-based action roguelite</span></div><span className="hero-arrow" aria-hidden="true">↗</span></div>
+        </a>
+      </section>
+      <Notice/>
+      <section className="selected-work" id="projects">
+        <div className="section-heading"><div><h2>Selected work</h2><p>Six projects, each with a playable technical preview.</p></div><div className="filters" aria-label="Filter selected games">{['All','Action','Puzzle','Arcade','Simulation'].map(c=><button key={c} className={category===c?'active':''} onClick={()=>setCategory(c)} aria-pressed={category===c}>{c}</button>)}</div></div>
+        <div className="project-grid">{visible.map(game=><GameCard key={game.id} game={game} manifest={manifest}/>)}</div>
+      </section>
+      <section className="archive"><div className="section-heading"><div><h2>Earlier experiments</h2><p>Smaller prototypes and past projects.</p></div></div>
+        <div className="archive-list">{archive.map(game=><a className="archive-row" key={game.id} href={'#/play/'+game.id}><div className="archive-name"><span className="archive-dot" style={{'--archive-color':game.color} as React.CSSProperties}/><div><strong>{game.title}</strong><span>{game.engine}</span></div></div><span className="archive-category">{game.category}</span><span className="archive-status">{game.externalUrl?'External project':game.showcase?'Project overview':manifest.ready.includes(game.id)?'Playable demo':'Preview unavailable'}</span><span className="archive-arrow" aria-hidden="true">↗</span></a>)}</div>
+      </section>
+    </>}
+    </main>
+    <footer className="footer"><div className="wrap footer-inner"><div><strong>HQDev</strong><span>Personal portfolio · Technical previews only</span></div><div><a href="https://hongquan-dev.online/">Developer profile</a><a href="/privacy/dont-crack-me/">Privacy</a><a href="/support/">Contact</a></div></div></footer>
+  </>
+}
+createRoot(document.getElementById('root')!).render(<App/>);

@@ -1,4 +1,4 @@
-name: Build and deploy arcade
+name: Build and deploy game portfolio
 on:
   push:
     branches: [main]
@@ -57,6 +57,7 @@ jobs:
           test -f dist/index.html
           test -f dist/games/punch-a-pic/index.html
           test -f dist/games/chicken-shooting/index.html
+          node -e "const fs=require('fs'); const path='dist/demo-manifest.json'; const manifest=JSON.parse(fs.readFileSync(path,'utf8')); manifest.ready=[...new Set([...manifest.ready,'punch-a-pic','chicken-shooting'])]; fs.writeFileSync(path,JSON.stringify(manifest))"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

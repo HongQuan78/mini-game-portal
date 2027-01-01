@@ -12,12 +12,6 @@
     "archiveBytes": 1534091
   },
   {
-    "id": "finger-game",
-    "parts": 2,
-    "sha256": "2a705f6c64b869af02d7964fea5423b4afc02365168740a659acd2c800f3f1ac",
-    "archiveBytes": 981884
-  },
-  {
     "id": "last-doodle",
     "parts": 5,
     "sha256": "93278666a84745944fe4f1d2ba0cd961a23e61055e25fed4800655a7cde57a31",

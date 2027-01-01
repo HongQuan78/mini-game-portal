@@ -2,7 +2,7 @@ export type Category = 'Action'|'Puzzle'|'Arcade'|'Simulation'|'Experiment';
 export type Game = {
  id:string; title:string; description:string; category:Category; engine:string;
  controls:string; highlights:string[]; color:string;
- featured?:boolean; externalUrl?:string; permission?:'camera'|'microphone'; showcase?:boolean;
+ featured?:boolean; externalUrl?:string; showcase?:boolean;
 };
 export const games:Game[]=[
  {id:'last-doodle',title:'Last Doodle',category:'Action',engine:'Phaser · TypeScript · Capacitor',description:'A hand-drawn action roguelite where gestures become spells. Survive waves, defeat page bosses and choose upgrades between chapters.',controls:'Draw the indicated shapes to cast spells and slash enemies. Follow the in-game tutorial; switch between English and Vietnamese in the menu.',highlights:['Gesture recognition','Roguelite progression','Daily challenge'],color:'#dfc994',featured:true},
@@ -13,7 +13,6 @@ export const games:Game[]=[
  {id:'100-little-idiots',title:'100 Little Idiots!',category:'Simulation',engine:'TypeScript · Canvas 2D',description:'A living island village with workers, daily routines, relationships, resources and independent little characters.',controls:'Select a morning policy, assign villagers to jobs, observe the island and intervene when the village needs help.',highlights:['Agent behavior','Resource simulation','Persistent state'],color:'#a7d9ae',featured:true},
  {id:'punch-a-pic',title:'Punch a Pic',category:'Arcade',engine:'Three.js',description:'A playful 3D target interaction experiment with materials, shapes and exaggerated feedback.',controls:'Click or tap to hit. Right-click or use a second finger to kick.',highlights:['3D interaction','Physics feedback'],color:'#c4e3ad'},
  {id:'chicken-shooting',title:'Đại chiến gà trời',category:'Arcade',engine:'Three.js',description:'Pilot an airplane above Vietnamese rice fields, dodge enemies and collect power-ups in a 3D arcade shooter.',controls:'Mouse, WASD or arrows to move; Space to fire. Drag on mobile.',highlights:['3D combat','Enemy waves'],color:'#f4bb87'},
- {id:'finger-game',title:'Finger Game',category:'Experiment',engine:'Phaser · TensorFlow.js',description:'A camera-based hand-tracking prototype that experiments with controlling an arcade game using finger position.',controls:'Requires camera permission and an external TensorFlow hand-tracking model. Tracking is unavailable if the model cannot load; skip this demo if you prefer not to grant access.',highlights:['Hand pose input','Arcade experiment'],color:'#c7d7f6',permission:'camera'},
  {id:'dino-game',title:'DinoGame',category:'Experiment',engine:'Java · Desktop',description:'An older desktop-game programming exercise. The repository does not contain a browser build.',controls:'Desktop prototype only; no web build is provided.',highlights:['Java','Desktop experiment'],color:'#c2d5ca',showcase:true},
  {id:'penguin-panic',title:'Penguin Panic!',category:'Arcade',engine:'RUN.world',description:'A winter arcade experiment with icy islands, obstacles and daily challenges. Hosted separately on RUN.world.',controls:'Open the external project and select a mode.',highlights:['Game jam','Daily challenge'],color:'#9bcbec',externalUrl:'https://run.world/wasdgame/penguin-panic?s=nQwfD5j&utm_medium=share&utm_campaign=nQwfD5j'}
 ];
