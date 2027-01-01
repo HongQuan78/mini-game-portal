@@ -39,7 +39,7 @@ function GameLibrary({visible,active,manifest,onSelect}:{visible:Game[],active:G
       </button>)}
     </div>
     <article id="library-preview" role="tabpanel" aria-labelledby={'library-tab-'+active.id} className={'library-stage '+(landscape?'wide-stage':'portrait-stage')}>
-      <div className="library-screen" key={active.id}><Artwork game={active} manifest={manifest} variant="spotlight"/></div>
+      <a className="library-screen" key={active.id} href={'#/play/'+active.id} aria-label={(ready?'View demo: ':'View project: ')+active.title}><Artwork game={active} manifest={manifest} variant="spotlight"/><span className="screen-action"><span aria-hidden="true">▶</span> {ready?'View demo':'View project'} <span aria-hidden="true">↗</span></span></a>
       <div className="library-caption">
         <div className="library-caption-main">
           <p className="library-engine">{active.engine}</p>

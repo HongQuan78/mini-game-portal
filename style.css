@@ -194,3 +194,16 @@ img{display:block;max-width:100%}
  .game-library:has(.library-tab:only-child) .wide-stage .art-spotlight img{object-fit:contain}
  .game-library:has(.library-tab:only-child) .portrait-stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
+
+/* The title screen itself opens the project; the portrait image stays entirely in frame. */
+.library-screen{display:block;cursor:pointer}
+.library-screen:focus-visible{outline-offset:-5px}
+.screen-action{display:none}
+.wide-stage .screen-action{display:inline-flex;align-items:center;gap:8px;position:absolute;right:16px;bottom:16px;z-index:2;padding:10px 13px;background:#fff;color:#124c82;font-size:13px;font-weight:700;border-radius:3px;box-shadow:0 3px 12px #102b4366}
+.wide-stage .screen-action span:first-child{color:var(--blue);font-size:10px}
+.wide-stage .library-screen:hover .screen-action{background:#e0edff}
+.wide-stage .preview-action{display:none}
+.portrait-stage .art-spotlight{--screen-inset:20px;padding:0}
+.portrait-stage .art-spotlight img{position:absolute;top:var(--screen-inset);left:50%;width:auto;height:calc(100% - var(--screen-inset) * 2);max-height:none;max-width:calc(100% - 24px);transform:translateX(-50%);object-fit:contain}
+@media(max-width:830px){.portrait-stage .art-spotlight{--screen-inset:10px}}
+@media(max-width:570px){.portrait-stage .art-spotlight{--screen-inset:8px}.wide-stage .screen-action{right:9px;bottom:9px;padding:7px 10px;font-size:11px}}
