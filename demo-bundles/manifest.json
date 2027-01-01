@@ -13,9 +13,11 @@
   },
   {
     "id": "last-doodle",
-    "parts": 5,
-    "sha256": "93278666a84745944fe4f1d2ba0cd961a23e61055e25fed4800655a7cde57a31",
-    "archiveBytes": 2478145
+    "parts": 13,
+    "sha256": "f108cc4595fe0de2633866cc8da986fe5bf66099e4d84850fd46b91803252359",
+    "archiveBytes": 6783671,
+    "sourceCommit": "a34e3fa4800dfd8266dd33aa4cd0be0f12fd48df",
+    "sourceRunNumber": 1
   },
   {
     "id": "slippy-pals",
