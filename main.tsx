@@ -64,19 +64,19 @@ function App(){
       <section className="hero">
         <div className="hero-content">
           <div className="eyebrow hero-eyebrow"><span className="personal-dot"/> HỒNG QUÂN · INDEPENDENT DEVELOPER</div>
-          <h1>Playful ideas.<br/><em>Real systems.</em></h1>
-          <p>I build personal game projects for web and mobile, exploring gameplay mechanics, physics, AI-inspired interactions and 2D/3D rendering.</p>
+          <h1>Game<br/>lab<span className="name-period">.</span></h1>
+          <p>Six original playable projects. From gesture recognition and physics puzzles to real-time 3D and simulation.</p>
           <div className="hero-actions"><button className="button primary" onClick={jump}>Explore projects <span>↓</span></button><a className="button secondary" href="https://hongquan-dev.online/">Developer profile <span>↗</span></a></div>
           <div className="hero-tech"><span>Phaser</span><span>PixiJS</span><span>Three.js</span><span>TypeScript</span><span>C#</span></div>
         </div>
         <a className="hero-project" href="#/play/last-doodle" aria-label="View featured Last Doodle project">
           <Artwork game={featured} manifest={manifest} variant="hero"/>
-          <div className="hero-project-footer"><div><span className="eyebrow featured-label">FEATURED PROJECT</span><strong>Last Doodle</strong><span className="featured-description">Gesture-based action roguelite</span></div><span className="hero-arrow" aria-hidden="true">↗</span></div>
+          <div className="hero-project-footer"><div><span className="eyebrow featured-label">IN THE SPOTLIGHT</span><strong>Last Doodle</strong><span className="featured-description">Gesture-based action roguelite</span></div><span className="hero-arrow" aria-hidden="true">↗</span></div>
         </a>
       </section>
       <Notice/>
       <section className="selected-work" id="projects">
-        <div className="section-heading"><div><h2>Selected work</h2><p>Six projects, each with a playable technical preview.</p></div><div className="filters" aria-label="Filter selected games">{['All','Action','Puzzle','Arcade','Simulation'].map(c=><button key={c} className={category===c?'active':''} onClick={()=>setCategory(c)} aria-pressed={category===c}>{c}</button>)}</div></div>
+        <div className="section-heading"><div><h2>Play the prototypes<span className="name-period">.</span></h2><p>Technical demos, built for browser review.</p></div><div className="filters" aria-label="Filter selected games">{['All','Action','Puzzle','Arcade','Simulation'].map(c=><button key={c} className={category===c?'active':''} onClick={()=>setCategory(c)} aria-pressed={category===c}>{c}</button>)}</div></div>
         <div className="project-grid">{visible.map(game=><GameCard key={game.id} game={game} manifest={manifest}/>)}</div>
       </section>
       <section className="archive"><div className="section-heading"><div><h2>Earlier experiments</h2><p>Smaller prototypes and past projects.</p></div></div>
