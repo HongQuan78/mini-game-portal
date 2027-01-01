@@ -7,9 +7,9 @@
   },
   {
     "id": "dont-crack-me",
-    "parts": 3,
-    "sha256": "b2dde56008ba2cab39600d0da037f9467971f2faeefed4fd60d1d63403b637e0",
-    "archiveBytes": 1534091
+    "parts": 11,
+    "sha256": "b620a8631c8ef1dc0f2cca81cf73b9a95c0e55c6a0ae4954dd64d8db603aa804",
+    "archiveBytes": 5410865
   },
   {
     "id": "last-doodle",
