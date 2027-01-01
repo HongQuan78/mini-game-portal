@@ -1,4 +1,4 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {games,type Game} from './games';
 import './style.css';
@@ -10,26 +10,51 @@ const coverPath=(g:Game)=>new URL('covers/'+g.id+'.webp',base).href;
 const penguinCover=new URL('./penguin-panic.webp',import.meta.url).href;
 const NOTICE='Personal, non-commercial technical previews for portfolio review. No official commercial release, purchases or app downloads are offered here.';
 function Notice(){return <aside className="demo-notice" aria-label="Demo information"><span className="notice-badge">DEMO ONLY</span><div><p>{NOTICE}</p><p lang="vi">Bản mẫu cá nhân phục vụ giới thiệu dự án và đánh giá kỹ thuật, không phải phát hành game thương mại.</p></div></aside>}
-function Artwork({game,manifest,variant='card'}:{game:Game,manifest:DemoManifest,variant?:'card'|'hero'|'detail'}){
+function Artwork({game,manifest,variant='spotlight'}:{game:Game,manifest:DemoManifest,variant?:'thumb'|'spotlight'|'detail'}){
   const image=manifest.covers.includes(game.id)?coverPath(game):game.id==='penguin-panic'?penguinCover:undefined;
-  return <div className={'artwork art-'+game.id+' art-'+variant} style={{'--game-color':game.color,'--cover-image':image?'url("'+image+'")':undefined} as React.CSSProperties}>
-    {image?<img src={image} alt={game.title+' game preview'} loading={variant==='hero'?'eager':'lazy'} onError={e=>{e.currentTarget.hidden=true}}/>:<div className="art-placeholder"><strong>{game.title}</strong><span>{game.engine}</span></div>}
+  return <div className={'artwork art-'+game.id+' art-'+variant} style={{'--game-color':game.color} as React.CSSProperties}>
+    {image?<img src={image} alt={variant==='thumb'?'':game.title+' game preview'} loading={variant==='thumb'?'lazy':'eager'} onError={e=>{e.currentTarget.hidden=true}}/>:<div className="art-placeholder"><strong>{game.title}</strong><span>{game.engine}</span></div>}
   </div>
 }
-function GameCard({game,manifest}:{game:Game,manifest:DemoManifest}){
-  const playable=manifest.ready.includes(game.id);
-  return <a className="project-card" href={'#/play/'+game.id} aria-label={'View '+game.title}>
-    <Artwork game={game} manifest={manifest}/>
-    <div className="project-content">
-      <div className="project-kicker"><span>{game.category}</span><span>{game.engine}</span></div>
-      <h3>{game.title}</h3><p>{game.description}</p>
-      <div className="project-bottom"><div className="highlights">{game.highlights.slice(0,2).map(item=><span key={item}>{item}</span>)}</div><span className="card-link" aria-label={playable?'Open demo':'View project'}>↗</span></div>
+function GameLibrary({visible,active,manifest,onSelect}:{visible:Game[],active:Game,manifest:DemoManifest,onSelect:(id:string)=>void}){
+  const activeIndex=visible.findIndex(g=>g.id===active.id);
+  const ready=manifest.ready.includes(active.id);
+  const landscape=active.id==='last-doodle';
+  function handleKey(e:React.KeyboardEvent<HTMLButtonElement>,index:number){
+    let next:number;
+    if(e.key==='ArrowDown'||e.key==='ArrowRight')next=(index+1)%visible.length;
+    else if(e.key==='ArrowUp'||e.key==='ArrowLeft')next=(index-1+visible.length)%visible.length;
+    else if(e.key==='Home')next=0;
+    else if(e.key==='End')next=visible.length-1;
+    else return;
+    e.preventDefault();onSelect(visible[next].id);
+    document.getElementById('library-tab-'+visible[next].id)?.focus();
+  }
+  return <div className="game-library">
+    <div className="library-index" role="tablist" aria-label="Choose a demo" aria-orientation="vertical">
+      {visible.map((game,i)=><button type="button" id={'library-tab-'+game.id} role="tab" aria-selected={game.id===active.id} aria-controls="library-preview" tabIndex={game.id===active.id?0:-1} className={'library-tab '+(game.id===active.id?'active':'')} key={game.id} onClick={()=>onSelect(game.id)} onKeyDown={e=>handleKey(e,i)}>
+        <Artwork game={game} manifest={manifest} variant="thumb"/>
+        <span className="library-tab-copy"><strong>{game.title}</strong><small>{game.category} · {game.engine.split(' · ')[0]}</small></span>
+        <span className="library-tab-arrow" aria-hidden="true">{activeIndex===i?'↗':'→'}</span>
+      </button>)}
     </div>
-  </a>
+    <article id="library-preview" role="tabpanel" aria-labelledby={'library-tab-'+active.id} className={'library-stage '+(landscape?'wide-stage':'portrait-stage')}>
+      <div className="library-screen" key={active.id}><Artwork game={active} manifest={manifest} variant="spotlight"/></div>
+      <div className="library-caption">
+        <div className="library-caption-main">
+          <p className="library-engine">{active.engine}</p>
+          <h2>{active.title}</h2><p className="library-description">{active.description}</p>
+          <div className="library-highlights">{active.highlights.map(item=><span key={item}>{item}</span>)}</div>
+        </div>
+        <a className="button preview-action" href={'#/play/'+active.id}><span aria-hidden="true" className="play-symbol">▶</span>{ready?'View demo':'View project'}<span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+  </div>
 }
 function App(){
   const [hash,setHash]=useState(location.hash);
   const [category,setCategory]=useState('All');
+  const [activeId,setActiveId]=useState('last-doodle');
   const [manifest,setManifest]=useState<DemoManifest>({ready:[],covers:[]});
   const [started,setStarted]=useState(false);const [reload,setReload]=useState(0);
   const previewRef=useRef<HTMLDivElement>(null);
@@ -37,16 +62,17 @@ function App(){
   useEffect(()=>{let live=true;fetch(new URL('demo-manifest.json',base),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('manifest unavailable');return r.json()}).then(m=>{if(live&&Array.isArray(m.ready)&&Array.isArray(m.covers))setManifest(m)}).catch(()=>{});return()=>{live=false}},[]);
   const current=games.filter(g=>g.featured);
   const archive=games.filter(g=>!g.featured);
-  const visible=useMemo(()=>current.filter(g=>category==='All'||g.category===category),[category]);
+  const visible=current.filter(g=>category==='All'||g.category===category);
+  const active=visible.find(g=>g.id===activeId)??visible[0];
   const selected=games.find(g=>hash==='#/play/'+g.id);
   const ready=selected?manifest.ready.includes(selected.id):false;
-  const featured=current.find(g=>g.id==='last-doodle')!;
+
   const jump=()=>{if(selected){location.hash='#/';requestAnimationFrame(()=>setTimeout(()=>document.getElementById('projects')?.scrollIntoView({behavior:'smooth'}),100))}else document.getElementById('projects')?.scrollIntoView({behavior:'smooth'})};
   async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await previewRef.current?.requestFullscreen()}catch{/* Embedded preview is still available. */}}
   return <>
     <header className="header"><div className="wrap nav">
-      <a href="#/" className="brand" aria-label="HQDev homepage"><span className="monogram">HQ</span><div><strong>HQDev</strong><small>Game development portfolio</small></div></a>
-      <nav aria-label="Main navigation"><button onClick={jump}>Projects</button><a href="https://hongquan-dev.online/">Developer profile</a><a className="nav-contact" href="/support/">Contact <span aria-hidden="true">↗</span></a></nav>
+      <a href="#/" className="brand" aria-label="HQDev homepage"><div><strong>hqdev<span className="name-period">.</span></strong><small>Personal game experiments</small></div></a>
+      <nav aria-label="Main navigation"><button onClick={jump}>Demos</button><a href="https://hongquan-dev.online/">Developer profile <span aria-hidden="true">↗</span></a><a className="nav-contact" href="/support/">Contact <span aria-hidden="true">↗</span></a></nav>
     </div></header>
     <main className="wrap">
     {selected?<div className="detail">
@@ -62,29 +88,20 @@ function App(){
       <div className="detail-info"><section><h2>Technical highlights</h2><ul>{selected.highlights.map(h=><li key={h}>{h}</li>)}</ul></section><section><h2>Controls &amp; evaluation</h2><p>{selected.controls}</p>{selected.id==='last-doodle'&&<p>Landscape orientation is recommended.</p>}{selected.id==='dont-crack-me'&&<a href="/dont-crack-me/">Android project information ↗</a>}</section></div>
     </div>:<>
       <section className="hero">
-        <div className="hero-content">
-          <div className="eyebrow hero-eyebrow"><span className="personal-dot"/> HỒNG QUÂN · INDEPENDENT DEVELOPER</div>
-          <h1>Game<br/>lab<span className="name-period">.</span></h1>
-          <p>Six original playable projects. From gesture recognition and physics puzzles to real-time 3D and simulation.</p>
-          <div className="hero-actions"><button className="button primary" onClick={jump}>Explore projects <span>↓</span></button><a className="button secondary" href="https://hongquan-dev.online/">Developer profile <span>↗</span></a></div>
-          <div className="hero-tech"><span>Phaser</span><span>PixiJS</span><span>Three.js</span><span>TypeScript</span><span>C#</span></div>
-        </div>
-        <a className="hero-project" href="#/play/last-doodle" aria-label="View featured Last Doodle project">
-          <Artwork game={featured} manifest={manifest} variant="hero"/>
-          <div className="hero-project-footer"><div><span className="eyebrow featured-label">IN THE SPOTLIGHT</span><strong>Last Doodle</strong><span className="featured-description">Gesture-based action roguelite</span></div><span className="hero-arrow" aria-hidden="true">↗</span></div>
-        </a>
+        <div><h1>Game playground<span className="name-period">.</span></h1><p>Personal games built in my spare time — exploring mechanics, art, and technology.</p></div>
+        <a className="text-link hero-profile" href="https://hongquan-dev.online/">View developer portfolio <span aria-hidden="true">↗</span></a>
       </section>
       <Notice/>
-      <section className="selected-work" id="projects">
-        <div className="section-heading"><div><h2>Play the prototypes<span className="name-period">.</span></h2><p>Technical demos, built for browser review.</p></div><div className="filters" aria-label="Filter selected games">{['All','Action','Puzzle','Arcade','Simulation'].map(c=><button key={c} className={category===c?'active':''} onClick={()=>setCategory(c)} aria-pressed={category===c}>{c}</button>)}</div></div>
-        <div className="project-grid">{visible.map(game=><GameCard key={game.id} game={game} manifest={manifest}/>)}</div>
+      <section className="selected-work" id="projects" aria-label="Game library">
+        <div className="library-heading"><h2>Play the prototypes<span className="name-period">.</span></h2><div className="filters" aria-label="Filter games">{['All','Action','Puzzle','Arcade','Simulation'].map(c=><button key={c} className={category===c?'active':''} onClick={()=>{setCategory(c);if(!current.some(g=>g.id===activeId&&(c==='All'||g.category===c)))setActiveId(current.find(g=>c==='All'||g.category===c)!.id)}} aria-pressed={category===c}>{c}</button>)}</div></div>
+        <GameLibrary visible={visible} active={active} manifest={manifest} onSelect={setActiveId}/>
       </section>
-      <section className="archive"><div className="section-heading"><div><h2>Earlier experiments</h2><p>Smaller prototypes and past projects.</p></div></div>
+      <section className="archive"><div className="section-heading"><div><h2>Earlier experiments<span className="name-period">.</span></h2><p>Smaller prototypes and past projects.</p></div></div>
         <div className="archive-list">{archive.map(game=><a className="archive-row" key={game.id} href={'#/play/'+game.id}><div className="archive-name"><span className="archive-dot" style={{'--archive-color':game.color} as React.CSSProperties}/><div><strong>{game.title}</strong><span>{game.engine}</span></div></div><span className="archive-category">{game.category}</span><span className="archive-status">{game.externalUrl?'External project':game.showcase?'Project overview':manifest.ready.includes(game.id)?'Playable demo':'Preview unavailable'}</span><span className="archive-arrow" aria-hidden="true">↗</span></a>)}</div>
       </section>
     </>}
     </main>
-    <footer className="footer"><div className="wrap footer-inner"><div><strong>HQDev</strong><span>Personal portfolio · Technical previews only</span></div><div><a href="https://hongquan-dev.online/">Developer profile</a><a href="/privacy/dont-crack-me/">Privacy</a><a href="/support/">Contact</a></div></div></footer>
+    <footer className="footer"><div className="wrap footer-inner"><div><strong className="footer-mark">hqdev<span className="name-period">.</span></strong><span>Personal portfolio · Technical previews only</span></div><div><a href="https://hongquan-dev.online/">Developer profile</a><a href="/privacy/dont-crack-me/">Privacy</a><a href="/support/">Contact</a></div></div></footer>
   </>
 }
 createRoot(document.getElementById('root')!).render(<App/>);
